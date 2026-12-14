@@ -62,11 +62,11 @@ jobs:
           python - <<'PY'
           import json
           from collections import Counter
-          from datetime import datetime, timedelta
+          from datetime import datetime, timedelta, timezone
           from pathlib import Path
 
           data = json.loads(Path("news_data.json").read_text(encoding="utf-8"))
-          now = datetime.now()
+          now = datetime.now(timezone.utc)
           cutoff = now - timedelta(hours=6)
 
           def parsed_collected_at(item):
@@ -74,7 +74,8 @@ jobs:
               if not raw:
                   return None
               try:
-                  return datetime.fromisoformat(raw)
+                  dt = datetime.fromisoformat(raw)
+                  return dt if dt.tzinfo else dt.replace(tzinfo=timezone(timedelta(hours=9)))
               except ValueError:
                   return None
 
